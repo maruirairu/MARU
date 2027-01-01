@@ -1,0 +1,18 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build tanpa tanda tangan
+        run: xcodebuild -project TokenWatch.xcodeproj -target TokenWatch -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build
+      - name: Kemas IPA
+        run: |
+          mkdir Payload
+          cp -R build/Release-iphoneos/TokenWatch.app Payload/
+          zip -qr TokenWatch.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TokenWatch-ipa
+          path: TokenWatch.ipa
